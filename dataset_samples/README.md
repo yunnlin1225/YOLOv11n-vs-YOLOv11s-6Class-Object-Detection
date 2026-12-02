@@ -1,29 +1,31 @@
-# Dataset Samples｜資料集樣本與標註說明
+# Dataset Samples｜最終部署模型資料集與標註說明
 
-本資料夾用於展示本研究所使用之 **8-Class（八類別）最終物件偵測資料集**，包含影像資料（Images）以及對應的 YOLO 格式標註檔（Labels）。
+本資料夾用於保存 WildGuard AI 最終部署模型所使用之 **8-Class（八類別）物件偵測資料集**，包含影像資料（Images）以及對應的 YOLO 格式標註檔（Labels）。
 
-本研究由前期六類別逐步擴充至八類別，最終資料集包含八個正式偵測類別及背景負樣本。
+本研究由前期六類別逐步擴充至八類別，並由原先 2,200 張影像進一步擴充至 3,600 張影像，使八個正式偵測類別及背景負樣本皆具有一致的樣本數量。
+
+本資料集專門用於 YOLOv11n 最終部署模型，採用 80% Training、20% Validation 的單次資料切分方式，不採用五折交叉驗證（5-Fold Cross-Validation）。
 
 | Class ID | 類別 | 英文名稱 | 影像數量 | Label 數量 |
 |---|---|---|---:|---:|
-| 0 | 狗 | Dog | 200 | 200 |
-| 1 | 貓 | Cat | 200 | 200 |
+| 0 | 狗 | Dog | 400 | 400 |
+| 1 | 貓 | Cat | 400 | 400 |
 | 2 | 台灣黑熊 | Bear | 400 | 400 |
-| 3 | 豬 | Pig | 200 | 200 |
-| 4 | 台灣獼猴 | Monkey | 200 | 200 |
-| 5 | 人 | Person | 200 | 200 |
+| 3 | 山豬 | Pig | 400 | 400 |
+| 4 | 台灣獼猴 | Monkey | 400 | 400 |
+| 5 | 人 | Person | 400 | 400 |
 | 6 | 綠鬣蜥 | Iguana | 400 | 400 |
-| 7 | 台灣水鹿 | Deer | 200 | 200 |
-| — | 背景負樣本 | Background | 200 | 200（空白標註檔） |
-| **總計** | **8 Classes + Background** | | **2,200** | **2,200** |
+| 7 | 台灣水鹿 | Deer | 400 | 400 |
+| — | 背景負樣本 | Background | 400 | 400（空白標註檔） |
+| **總計** | **8 Classes + Background** | | **3,600** | **3,600** |
 
-最終共整理：
+最終資料集規劃包含：
 
-- **2,000 張目標影像**
-- **200 張背景負樣本**
-- **2,200 張影像**
-- **2,000 個目標影像 YOLO `.txt` 標註檔**
-- **200 個背景空白 `.txt` 標註檔**
+- **3,200 張目標影像**
+- **400 張背景負樣本**
+- **3,600 張影像**
+- **3,200 個目標影像 YOLO `.txt` 標註檔**
+- **400 個背景空白 `.txt` 標註檔**
 
 > **注意：** Background 並非第九個偵測類別，不設定 Class ID。背景影像對應的 `.txt` 為空白檔案，不包含任何 Bounding Box 標註。
 
@@ -31,41 +33,43 @@
 
 ## 1. 資料夾結構
 
-為使資料內容更容易閱讀與確認，本研究依八個正式偵測類別及背景負樣本，分別整理影像與標註檔。
+為區分前期模型實驗與最終部署模型，本資料集獨立存放於 `Final_Deployment_Model/` 之下，並依八個正式偵測類別及背景負樣本分別整理影像與標註檔。
 
 ```text
-dataset_samples/
+Final_Deployment_Model/
 │
-├── images/
-│   ├── bear/
-│   ├── cat/
-│   ├── deer/
-│   ├── dog/
-│   ├── iguana/
-│   ├── monkey/
-│   ├── person/
-│   ├── pig/
-│   └── background/
-│
-├── labels/
-│   ├── bear/
-│   ├── cat/
-│   ├── deer/
-│   ├── dog/
-│   ├── iguana/
-│   ├── monkey/
-│   ├── person/
-│   ├── pig/
-│   └── background/
-│
-└── README.md
+└── dataset_samples/
+    │
+    ├── images/
+    │   ├── bear/
+    │   ├── cat/
+    │   ├── deer/
+    │   ├── dog/
+    │   ├── iguana/
+    │   ├── monkey/
+    │   ├── person/
+    │   ├── pig/
+    │   └── background/
+    │
+    ├── labels/
+    │   ├── bear/
+    │   ├── cat/
+    │   ├── deer/
+    │   ├── dog/
+    │   ├── iguana/
+    │   ├── monkey/
+    │   ├── person/
+    │   ├── pig/
+    │   └── background/
+    │
+    └── README.md
 ```
 
 其中：
 
-- `images/`：存放八類別影像及背景負樣本
-- `labels/`：存放與影像對應的 YOLO 標註檔
-- `README.md`：說明資料集結構與整理流程
+- `images/`：存放八類別影像及背景負樣本。
+- `labels/`：存放與影像對應的 YOLO 標註檔。
+- `README.md`：說明資料集結構、樣本數量及整理流程。
 
 影像與 Label 之間以相同檔名進行對應，例如：
 
@@ -78,36 +82,49 @@ labels/bear/bear_001.txt
 
 ---
 
-# 2. 本機資料來源
+## 2. 資料集來源與擴充
 
-原始影像與 Label 在整理前分別集中存放於：
+本研究以前期 2,200 張影像資料集為基礎，進一步增加樣本數量及影像多樣性。
 
-```text
-C:\Users\user\Desktop\images
-```
+原始資料集中，台灣黑熊與綠鬣蜥各具有 400 張影像，其餘六個正式偵測類別及背景負樣本各具有 200 張影像。
 
-以及：
+本次資料集擴充規劃如下：
 
-```text
-C:\Users\user\Desktop\labels
-```
+| Class | Original | Added | Final |
+|---|---:|---:|---:|
+| Bear | 400 | 0 | 400 |
+| Cat | 200 | 200 | 400 |
+| Deer | 200 | 200 | 400 |
+| Dog | 200 | 200 | 400 |
+| Iguana | 400 | 0 | 400 |
+| Monkey | 200 | 200 | 400 |
+| Person | 200 | 200 | 400 |
+| Pig | 200 | 200 | 400 |
+| Background | 200 | 200 | 400 |
+| **Total** | **2,200** | **1,400** | **3,600** |
 
-由於八個正式偵測類別及背景負樣本原本集中存放於來源資料夾，因此透過檔案名稱中的類別名稱進行分類，再將資料複製至 GitHub Repository 對應的資料夾。
+透過本次資料擴充，使各類別具有一致的影像數量，降低類別資料量不均衡的情況，並增加不同場景、光線、拍攝角度及背景環境的樣本多樣性。
 
 ---
 
-# 3. 確認 Git Repository 狀態
+## 3. 確認 Git Repository 狀態
 
-在進行資料整理前，先進入本機已 Clone 的 GitHub Repository：
+在進行資料整理前，先進入本機已 Clone 的 GitHub Repository。
 
 ```bat
-cd /d "C:\Users\user\Desktop\YOLOv11n-vs-YOLOv11s-6Class-Object-Detection"
+cd /d "%USERPROFILE%\Desktop\YOLOv11n-vs-YOLOv11s-6Class-Object-Detection"
 ```
 
 確認目前 Git 狀態：
 
 ```bash
 git status
+```
+
+同步 GitHub 遠端版本：
+
+```bash
+git pull --rebase origin main
 ```
 
 若顯示：
@@ -119,113 +136,50 @@ Your branch is up to date with 'origin/main'.
 nothing to commit, working tree clean
 ```
 
-代表：
-
-- 目前位於 `main` Branch
-- 本機版本與 GitHub 遠端版本一致
-- 沒有尚未 Commit 的檔案
-- 可以開始進行資料整理
+代表目前位於 `main` Branch，且本機工作區沒有尚未提交的變更。
 
 ---
 
-# 4. 建立 Images 類別資料夾
+## 4. 建立 Images 類別資料夾
 
-首先於 `dataset_samples/images/` 中建立八個正式偵測類別及背景負樣本資料夾。
-
-以 Bear 為例：
+於最終部署模型資料夾中建立八個正式偵測類別及背景負樣本的影像資料夾。
 
 ```bat
-mkdir dataset_samples\images\bear
+for %c in (bear cat deer dog iguana monkey person pig background) do @if not exist "Final_Deployment_Model\dataset_samples\images\%c" mkdir "Final_Deployment_Model\dataset_samples\images\%c"
 ```
 
-其他類別依序建立：
-
-```bat
-mkdir dataset_samples\images\cat
-mkdir dataset_samples\images\deer
-mkdir dataset_samples\images\dog
-mkdir dataset_samples\images\iguana
-mkdir dataset_samples\images\monkey
-mkdir dataset_samples\images\person
-mkdir dataset_samples\images\pig
-mkdir dataset_samples\images\background
-```
+透過類別分層管理，使影像資料具有一致的儲存結構。
 
 ---
 
-# 5. 分類並複製影像
+## 5. 分類並整理影像
 
-原始影像集中存放於：
+將擴充後的影像資料依照類別整理至：
 
 ```text
-C:\Users\user\Desktop\images
+Final_Deployment_Model/dataset_samples/images/
 ```
 
-因此使用檔名中的類別名稱進行篩選。
-
-### Bear
+若已完成根目錄 `dataset_samples/` 的資料整理，可將既有影像複製至最終部署模型資料夾。
 
 ```bat
-copy "C:\Users\user\Desktop\images\*bear*" "dataset_samples\images\bear\"
+robocopy "dataset_samples\images" "Final_Deployment_Model\dataset_samples\images" *.jpg *.jpeg *.png /E /XC /XN /XO
 ```
 
-### Cat
+其中：
 
-```bat
-copy "C:\Users\user\Desktop\images\*cat*" "dataset_samples\images\cat\"
-```
+- `/E`：包含子資料夾。
+- `/XC`：排除已變更的同名檔案。
+- `/XN`：排除較新的同名來源檔案。
+- `/XO`：排除較舊的同名來源檔案。
 
-### Deer
-
-```bat
-copy "C:\Users\user\Desktop\images\*deer*" "dataset_samples\images\deer\"
-```
-
-### Dog
-
-```bat
-copy "C:\Users\user\Desktop\images\*dog*" "dataset_samples\images\dog\"
-```
-
-### Iguana
-
-```bat
-copy "C:\Users\user\Desktop\images\*iguana*" "dataset_samples\images\iguana\"
-```
-
-### Monkey
-
-```bat
-copy "C:\Users\user\Desktop\images\*monkey*" "dataset_samples\images\monkey\"
-```
-
-### Person
-
-```bat
-copy "C:\Users\user\Desktop\images\*person*" "dataset_samples\images\person\"
-```
-
-### Pig
-
-```bat
-copy "C:\Users\user\Desktop\images\*pig*" "dataset_samples\images\pig\"
-```
-
-### Background
-
-```bat
-copy "C:\Users\user\Desktop\images\*background*" "dataset_samples\images\background\"
-```
-
-> **注意：** 上述指令以檔名包含對應英文類別名稱為前提。若原始影像命名方式不同，應依實際檔名調整篩選條件。
+此方式可避免覆蓋既有同名影像，並保留原始資料集。
 
 ---
 
-# 6. 個別檢查每個類別的影像數量
+## 6. 個別檢查每個類別的影像數量
 
-每完成一個類別的複製後，先個別確認該類別的影像數量。
-
-由於資料集中可能同時包含：
+資料集中可能包含以下影像格式：
 
 ```text
 .jpg
@@ -235,270 +189,125 @@ copy "C:\Users\user\Desktop\images\*background*" "dataset_samples\images\backgro
 
 因此檢查時需將不同影像格式納入。
 
-例如 Bear：
+以 Bear 為例：
 
 ```bat
-dir /b dataset_samples\images\bear\*.jpg dataset_samples\images\bear\*.jpeg dataset_samples\images\bear\*.png 2>nul | find /c /v ""
+dir /a-d /b "Final_Deployment_Model\dataset_samples\images\bear\*.jpg" "Final_Deployment_Model\dataset_samples\images\bear\*.jpeg" "Final_Deployment_Model\dataset_samples\images\bear\*.png" 2>nul | find /c /v ""
 ```
 
-若結果為：
+預期結果為：
 
 ```text
 400
 ```
 
-代表 Bear 類別的影像數量符合最終資料集規劃。
-
-各類別預期數量如下：
+各類別預期影像數量如下：
 
 | Class | Images |
 |---|---:|
 | Bear | 400 |
-| Cat | 200 |
-| Deer | 200 |
-| Dog | 200 |
+| Cat | 400 |
+| Deer | 400 |
+| Dog | 400 |
 | Iguana | 400 |
-| Monkey | 200 |
-| Person | 200 |
-| Pig | 200 |
-| Background | 200 |
-
-其餘類別依相同方式進行檢查。
+| Monkey | 400 |
+| Person | 400 |
+| Pig | 400 |
+| Background | 400 |
+| **Total** | **3,600** |
 
 ---
 
-# 7. 八類影像最終完整性確認
+## 7. 八類影像最終完整性確認
 
-八個正式偵測類別及背景負樣本全部整理完成後，再一次檢查所有類別的影像數量：
+八個正式偵測類別及背景負樣本全部整理完成後，統一檢查所有類別的影像數量。
 
 ```bat
-for %c in (bear cat deer dog iguana monkey person pig background) do @echo ===== %c ===== & @dir /b dataset_samples\images\%c\*.jpg dataset_samples\images\%c\*.jpeg dataset_samples\images\%c\*.png 2>nul | find /c /v ""
+for %c in (bear cat deer dog iguana monkey person pig background) do @(echo ===== %c ===== & dir /a-d /b "Final_Deployment_Model\dataset_samples\images\%c\*.jpg" "Final_Deployment_Model\dataset_samples\images\%c\*.jpeg" "Final_Deployment_Model\dataset_samples\images\%c\*.png" 2>nul | find /c /v "")
 ```
 
-最終資料集預期數量：
+預期結果：
 
 ```text
 ===== bear =====
 400
 ===== cat =====
-200
+400
 ===== deer =====
-200
+400
 ===== dog =====
-200
+400
 ===== iguana =====
 400
 ===== monkey =====
-200
+400
 ===== person =====
-200
+400
 ===== pig =====
-200
+400
 ===== background =====
-200
+400
 ```
 
-因此：
+最終影像資料集規模：
 
 ```text
-8 Classes = 2,000 Images
-Background = 200 Images
+8 Classes = 3,200 Images
+Background = 400 Images
 
-Total = 2,200 Images
+Total = 3,600 Images
 ```
-
-確認八個正式偵測類別共包含 **2,000 張目標影像**，加上 **200 張背景負樣本**，最終資料集共計 **2,200 張影像**。
 
 ---
 
-# 8. 建立 Labels 類別資料夾
+## 8. 建立 Labels 類別資料夾
 
-影像整理完成後，使用相同結構建立 Labels 資料夾。
-
-### Bear
+使用與 Images 相同的類別結構建立 Labels 資料夾。
 
 ```bat
-mkdir dataset_samples\labels\bear
-```
-
-### Cat
-
-```bat
-mkdir dataset_samples\labels\cat
-```
-
-### Deer
-
-```bat
-mkdir dataset_samples\labels\deer
-```
-
-### Dog
-
-```bat
-mkdir dataset_samples\labels\dog
-```
-
-### Iguana
-
-```bat
-mkdir dataset_samples\labels\iguana
-```
-
-### Monkey
-
-```bat
-mkdir dataset_samples\labels\monkey
-```
-
-### Person
-
-```bat
-mkdir dataset_samples\labels\person
-```
-
-### Pig
-
-```bat
-mkdir dataset_samples\labels\pig
-```
-
-### Background
-
-```bat
-mkdir dataset_samples\labels\background
+for %c in (bear cat deer dog iguana monkey person pig background) do @if not exist "Final_Deployment_Model\dataset_samples\labels\%c" mkdir "Final_Deployment_Model\dataset_samples\labels\%c"
 ```
 
 背景負樣本的 Label 檔案不包含任何物件標註，應保持空白。
 
 ---
 
-# 9. 分類並複製 YOLO Labels
+## 9. 分類並整理 YOLO Labels
 
-原始 YOLO Labels 集中存放於：
+將擴充後的 YOLO 標註檔依照類別整理至：
 
 ```text
-C:\Users\user\Desktop\labels
+Final_Deployment_Model/dataset_samples/labels/
 ```
 
 每個標註檔皆為 `.txt` 格式。
 
-### Bear
+若已完成根目錄 `dataset_samples/` 的標註資料整理，可使用以下指令複製：
 
 ```bat
-copy "C:\Users\user\Desktop\labels\*bear*.txt" "dataset_samples\labels\bear\"
+robocopy "dataset_samples\labels" "Final_Deployment_Model\dataset_samples\labels" *.txt /E /XC /XN /XO
 ```
 
-### Cat
+影像與標註檔應使用相同的檔名，並分別存放於對應的類別資料夾中。
 
-```bat
-copy "C:\Users\user\Desktop\labels\*cat*.txt" "dataset_samples\labels\cat\"
-```
-
-### Deer
-
-```bat
-copy "C:\Users\user\Desktop\labels\*deer*.txt" "dataset_samples\labels\deer\"
-```
-
-### Dog
-
-```bat
-copy "C:\Users\user\Desktop\labels\*dog*.txt" "dataset_samples\labels\dog\"
-```
-
-### Iguana
-
-```bat
-copy "C:\Users\user\Desktop\labels\*iguana*.txt" "dataset_samples\labels\iguana\"
-```
-
-### Monkey
-
-```bat
-copy "C:\Users\user\Desktop\labels\*monkey*.txt" "dataset_samples\labels\monkey\"
-```
-
-### Person
-
-```bat
-copy "C:\Users\user\Desktop\labels\*person*.txt" "dataset_samples\labels\person\"
-```
-
-### Pig
-
-```bat
-copy "C:\Users\user\Desktop\labels\*pig*.txt" "dataset_samples\labels\pig\"
-```
-
-### Background
-
-若原始背景負樣本已有對應的空白 `.txt` 檔案，可使用：
-
-```bat
-copy "C:\Users\user\Desktop\labels\*background*.txt" "dataset_samples\labels\background\"
-```
-
-若背景影像尚未建立空白 Label，則需依照影像檔名建立對應的空白 `.txt` 檔案。
+背景負樣本則使用對應的空白 `.txt` 檔案，不包含任何 Class ID 或 Bounding Box 資訊。
 
 ---
 
-# 10. 個別檢查每個類別的 Label 數量
+## 10. 個別檢查每個類別的 Label 數量
 
-每完成一個類別的 Label 複製後，先個別確認 `.txt` 數量是否符合預期。
+每完成一個類別的標註資料整理後，確認 `.txt` 檔案數量是否符合預期。
 
-### Bear
+以 Bear 為例：
 
 ```bat
-dir /b dataset_samples\labels\bear\*.txt | find /c /v ""
+dir /a-d /b "Final_Deployment_Model\dataset_samples\labels\bear\*.txt" | find /c /v ""
 ```
 
-### Cat
+預期結果為：
 
-```bat
-dir /b dataset_samples\labels\cat\*.txt | find /c /v ""
-```
-
-### Deer
-
-```bat
-dir /b dataset_samples\labels\deer\*.txt | find /c /v ""
-```
-
-### Dog
-
-```bat
-dir /b dataset_samples\labels\dog\*.txt | find /c /v ""
-```
-
-### Iguana
-
-```bat
-dir /b dataset_samples\labels\iguana\*.txt | find /c /v ""
-```
-
-### Monkey
-
-```bat
-dir /b dataset_samples\labels\monkey\*.txt | find /c /v ""
-```
-
-### Person
-
-```bat
-dir /b dataset_samples\labels\person\*.txt | find /c /v ""
-```
-
-### Pig
-
-```bat
-dir /b dataset_samples\labels\pig\*.txt | find /c /v ""
-```
-
-### Background
-
-```bat
-dir /b dataset_samples\labels\background\*.txt | find /c /v ""
+```text
+400
 ```
 
 各類別預期 Label 數量如下：
@@ -506,77 +315,90 @@ dir /b dataset_samples\labels\background\*.txt | find /c /v ""
 | Class | Labels |
 |---|---:|
 | Bear | 400 |
-| Cat | 200 |
-| Deer | 200 |
-| Dog | 200 |
+| Cat | 400 |
+| Deer | 400 |
+| Dog | 400 |
 | Iguana | 400 |
-| Monkey | 200 |
-| Person | 200 |
-| Pig | 200 |
-| Background | 200 |
-
-完成單一類別確認後，再進行下一類別的資料整理與 Git Commit。
+| Monkey | 400 |
+| Person | 400 |
+| Pig | 400 |
+| Background | 400 |
+| **Total** | **3,600** |
 
 ---
 
-# 11. 八類 Labels 最終完整性確認
+## 11. 八類 Labels 最終完整性確認
 
-八個正式偵測類別及背景負樣本全部完成後，再一次檢查所有 `.txt` 標註檔：
+八個正式偵測類別及背景負樣本全部完成後，統一檢查所有 `.txt` 標註檔。
 
 ```bat
-for %c in (bear cat deer dog iguana monkey person pig background) do @echo ===== %c ===== & @dir /b dataset_samples\labels\%c\*.txt 2>nul | find /c /v ""
+for %c in (bear cat deer dog iguana monkey person pig background) do @(echo ===== %c ===== & dir /a-d /b "Final_Deployment_Model\dataset_samples\labels\%c\*.txt" 2>nul | find /c /v "")
 ```
 
-最終資料集預期數量：
+預期結果：
 
 ```text
 ===== bear =====
 400
 ===== cat =====
-200
+400
 ===== deer =====
-200
+400
 ===== dog =====
-200
+400
 ===== iguana =====
 400
 ===== monkey =====
-200
+400
 ===== person =====
-200
+400
 ===== pig =====
-200
+400
 ===== background =====
-200
+400
 ```
 
-因此：
+最終標註資料集規模：
 
 ```text
-8 Classes = 2,000 Target Labels
-Background = 200 Empty Labels
+8 Classes = 3,200 Target Labels
+Background = 400 Empty Labels
 
-Total = 2,200 Label Files
+Total = 3,600 Label Files
 ```
-
-確認八個正式偵測類別共有 **2,000 個 YOLO 目標標註檔**，另有 **200 個背景空白標註檔**。
 
 ---
 
-# 12. Git Commit 與 Push 流程
+## 12. Git Commit 與 Push 流程
 
-為避免一次提交大量影像造成上傳失敗，同時讓 Git Commit History 更清楚，本研究採用「一個類別一個 Commit」的方式進行版本管理。
-
-例如 Bear Images：
+完成最終部署模型資料集整理後，先確認 Git 檔案變更狀態。
 
 ```bash
-git add dataset_samples/images/bear/
+git status --short
+```
+
+將最終部署模型資料集加入 Git：
+
+```bash
+git add Final_Deployment_Model/dataset_samples/
+```
+
+確認暫存內容：
+
+```bash
+git diff --cached --stat
 ```
 
 建立 Commit：
 
 ```bash
-git commit -m "Add bear dataset samples"
+git commit -m "Add 3600 dataset samples for final YOLOv11n deployment model"
+```
+
+同步 GitHub 遠端版本：
+
+```bash
+git pull --rebase origin main
 ```
 
 推送至 GitHub：
@@ -585,61 +407,11 @@ git commit -m "Add bear dataset samples"
 git push origin main
 ```
 
-Bear Labels：
-
-```bash
-git add dataset_samples/labels/bear/
-```
-
-建立 Commit：
-
-```bash
-git commit -m "Add bear dataset labels"
-```
-
-再推送：
-
-```bash
-git push origin main
-```
-
-其他類別依照相同方式依序完成：
-
-```text
-Bear
-Cat
-Deer
-Dog
-Iguana
-Monkey
-Person
-Pig
-Background
-```
-
-背景負樣本亦依相同流程上傳。
-
-例如 Background Images：
-
-```bash
-git add dataset_samples/images/background/
-git commit -m "Add background dataset samples"
-git push origin main
-```
-
-Background Labels：
-
-```bash
-git add dataset_samples/labels/background/
-git commit -m "Add background dataset labels"
-git push origin main
-```
-
-透過分類提交，可保留各類別資料整理與更新的版本紀錄。
+透過 Git 版本管理，可保留最終部署模型資料集的整理與更新紀錄，並與前期模型實驗資料進行區分。
 
 ---
 
-# 13. Git 遠端版本衝突處理
+## 13. Git 遠端版本衝突處理
 
 若 GitHub Repository 在本機 Push 前已經存在新的 Commit，可能出現：
 
@@ -673,41 +445,90 @@ git push origin main
 
 ---
 
-# 14. 最終資料完整性確認
+## 14. 最終資料完整性確認與資料集切分
 
-完成所有影像與標註檔整理後，最終八類別資料集的規劃數量如下：
+最終部署模型資料集規劃如下：
 
-| Class | Images | Labels | Status |
-|---|---:|---:|---|
-| Bear | 400 | 400 | ✅ Complete |
-| Cat | 200 | 200 | ✅ Complete |
-| Deer | 200 | 200 | ✅ Complete |
-| Dog | 200 | 200 | ✅ Complete |
-| Iguana | 400 | 400 | ✅ Complete |
-| Monkey | 200 | 200 | ✅ Complete |
-| Person | 200 | 200 | ✅ Complete |
-| Pig | 200 | 200 | ✅ Complete |
-| Background | 200 | 200 | ✅ Complete |
-| **Total** | **2,200** | **2,200** | **✅ Complete** |
+| Class | Images | Labels |
+|---|---:|---:|
+| Bear | 400 | 400 |
+| Cat | 400 | 400 |
+| Deer | 400 | 400 |
+| Dog | 400 | 400 |
+| Iguana | 400 | 400 |
+| Monkey | 400 | 400 |
+| Person | 400 | 400 |
+| Pig | 400 | 400 |
+| Background | 400 | 400 |
+| **Total** | **3,600** | **3,600** |
 
 最終資料集規模：
 
 ```text
 8 Classes
-2,000 Target Images
-200 Background Images
+3,200 Target Images
+400 Background Images
 
-2,200 Total Images
-2,200 YOLO Label Files
+3,600 Total Images
+3,600 YOLO Label Files
 ```
 
-其中 2,200 個 Label 檔案包含 2,000 個目標影像標註檔，以及 200 個背景空白標註檔。
+### 14.1 Dataset Split｜資料集切分
 
-各類別影像與 Label 數量確認一致後，仍需檢查檔名配對及標註內容，確保資料可作為後續 YOLO11 系列模型訓練、交叉驗證與模型效能比較的基礎。
+最終部署模型採用 80% Training、20% Validation 的單次資料切分方式，不使用五折交叉驗證。
+
+若各類別均依照 80/20 比例進行切分，預計配置如下：
+
+| Class | Total | Training (80%) | Validation (20%) |
+|---|---:|---:|---:|
+| Bear | 400 | 320 | 80 |
+| Cat | 400 | 320 | 80 |
+| Deer | 400 | 320 | 80 |
+| Dog | 400 | 320 | 80 |
+| Iguana | 400 | 320 | 80 |
+| Monkey | 400 | 320 | 80 |
+| Person | 400 | 320 | 80 |
+| Pig | 400 | 320 | 80 |
+| Background | 400 | 320 | 80 |
+| **Total** | **3,600** | **2,880** | **720** |
+
+```text
+Dataset Split: 80/20
+Training Images: 2,880
+Validation Images: 720
+Total Images: 3,600
+Cross-Validation: No
+```
+
+以上為預計切分配置，實際數量以模型訓練時使用的資料集為準。
+
+### 14.2 GitHub 遠端資料完整性確認
+
+同步 GitHub 遠端資訊：
+
+```bash
+git fetch origin
+```
+
+檢查遠端 Images 數量：
+
+```bat
+for %c in (bear cat deer dog iguana monkey person pig background) do @(echo ===== %c ===== & git ls-tree -r --name-only origin/main -- "Final_Deployment_Model/dataset_samples/images/%c/" | findstr /i /r /c:"\.jpg$" /c:"\.jpeg$" /c:"\.png$" | find /c /v "")
+```
+
+檢查遠端 Labels 數量：
+
+```bat
+for %c in (bear cat deer dog iguana monkey person pig background) do @(echo ===== %c ===== & git ls-tree -r --name-only origin/main -- "Final_Deployment_Model/dataset_samples/labels/%c/" | findstr /i /r /c:"\.txt$" | find /c /v "")
+```
+
+各類別預期皆為 400 張影像及 400 個標註檔。
+
+數量確認一致後，仍需檢查影像與 Label 的檔名配對、標註內容及背景空白標註檔，確保資料集完整性。
 
 ---
 
-# 15. YOLO Label 格式說明
+## 15. YOLO Label 格式說明
 
 本研究使用 YOLO Object Detection 標註格式，每一張目標影像皆具有對應的 `.txt` 檔案。
 
@@ -746,19 +567,44 @@ class_id x_center y_center width height
 
 ---
 
-# 16. 資料整理目的
+## 16. 資料整理目的與最終部署應用
 
-本資料夾除了保存研究所使用的影像與 YOLO Labels，也透過明確的資料夾結構與 Git Commit 紀錄，呈現完整的資料管理流程。
+本資料夾除了保存 WildGuard AI 最終部署模型所使用的影像與 YOLO Labels，也透過明確的資料夾結構與 Git Commit 紀錄，呈現完整的資料管理流程。
 
 透過八類別及背景負樣本的分層管理，可以：
 
-- 清楚確認各類別資料數量
-- 快速比對影像與 Label
-- 降低資料遺漏或分類錯誤的可能性
-- 保留資料整理與更新歷程
-- 提升研究專案的可讀性與可重現性
-- 方便後續進行模型訓練、驗證與部署
+- 維持各類別影像數量的一致性。
+- 增加訓練資料的多樣性。
+- 降低類別資料量不均衡的情況。
+- 快速比對影像與 Label。
+- 降低資料遺漏或分類錯誤的可能性。
+- 保留資料集擴充與更新歷程。
+- 區分前期模型實驗與最終部署模型。
+- 提升研究專案的可讀性與可重現性。
+- 提供後續模型訓練、驗證及邊緣運算部署的資料基礎。
 
-本研究由前期六類別資料集逐步擴充至八類別，最終建立包含 **2,000 張目標影像及 200 張背景負樣本，共 2,200 張影像**的資料集。
+本研究由前期六類別資料集逐步擴充至八類別，並由原先 2,200 張影像進一步擴充至 **3,200 張目標影像及 400 張背景負樣本，共計 3,600 張影像**。
 
-本資料集將作為 **YOLO11n 與 YOLO11s 八類別物件偵測模型**訓練、五折交叉驗證及模型效能比較的資料基礎，並以 **YOLO11n 八類別的 `Train_Val_80_20` 模型**作為 WildGuard AI 的主要部署版本。
+最終部署模型配置如下：
+
+| Item | Configuration |
+|---|---|
+| Project | WildGuard AI |
+| Model | YOLOv11n |
+| Task | Object Detection |
+| Detection Classes | 8 Classes |
+| Dataset Size | 3,600 Images |
+| Target Images | 3,200 |
+| Background Images | 400 |
+| Dataset Split | 80/20 |
+| Training Ratio | 80% |
+| Validation Ratio | 20% |
+| Cross-Validation | No |
+| Deployment Device | NVIDIA Jetson Orin Nano |
+| Model Purpose | Final Deployment |
+
+本資料集作為 **YOLOv11n 八類別最終部署模型**的訓練與驗證資料基礎，採用非五折交叉驗證之 80/20 資料切分方式，並以 NVIDIA Jetson Orin Nano 作為 WildGuard AI 的邊緣運算部署設備。
+
+前期 YOLOv11n 與 YOLOv11s 的模型實驗、五折交叉驗證及效能比較成果，則與本最終部署模型分開管理。
+
+透過獨立的最終部署模型資料夾，可明確區分研究實驗成果與實際系統部署成果，並作為後續智慧監視器即時物件偵測、生態監測及風險決策分析的基礎。
